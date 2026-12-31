@@ -47,6 +47,3 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Built APK binaries (uploaded via GitHub Releases)
-*.apk
-

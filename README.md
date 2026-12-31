@@ -4,7 +4,10 @@
 
 ## التحميل
 
-يمكنك تحميل أحدث نسخة APK مباشرة من صفحة الإصدارات:
+**رابط تحميل مباشر لملف APK (50.2 MB · 50,231,359 بايت):**
+https://raw.githubusercontent.com/weweyaho-ui/mikrotik-manager-apk/main/MikroTikManager-v1.0.0.apk
+
+صفحة الإصدارات:
 https://github.com/weweyaho-ui/mikrotik-manager-apk/releases/latest
 
 - **الملف:** `MikroTikManager-v1.0.0.apk`
