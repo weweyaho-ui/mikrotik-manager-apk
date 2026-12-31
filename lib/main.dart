@@ -2,12 +2,22 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 
 const store = FlutterSecureStorage();
+
+/// أوامر تجهيز الراوتر، تُنفذ عبر SSH ويمكن تكرارها بأمان
+const setupCommands = [
+  r':if ([:len [/file find name~"before-app"]] = 0) do={/system backup save name=before-app}',
+  r':if ([:len [/certificate find name=web]] = 0) do={/certificate add name=web common-name=router days-valid=3650 key-usage=digital-signature,key-encipherment,tls-server; /certificate sign web; :delay 3s}',
+  r'/ip service set www-ssl certificate=web port=443 disabled=no',
+  r':if ([:len [/ip firewall filter find comment=app]] = 0) do={:local r [/ip firewall filter find where !dynamic]; /ip firewall filter add chain=forward src-address-list=blocked action=drop comment=app; :if ([:len $r] > 0) do={/ip firewall filter move [find comment=app] ($r->0)}}',
+  r'/ip firewall filter disable [find action=fasttrack-connection]',
+];
 
 void main() => runApp(MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -122,6 +132,43 @@ class _LoginState extends State<Login> {
     });
   }
 
+  Future<void> setup() async {
+    final ok = await ask(context,
+        'سيأخذ التطبيق نسخة احتياطية، ثم يفعّل HTTPS ويضيف قاعدة الحظر ويعطّل FastTrack (يزيد حمل المعالج). متابعة؟');
+    if (ok == null || !mounted) return;
+    setState(() => busy = true);
+    SSHClient? ssh;
+    var done = false;
+    try {
+      final h = host.text.trim().split(':').first;
+      final client = ssh = SSHClient(
+          await SSHSocket.connect(h, 22, timeout: const Duration(seconds: 8)),
+          username: user.text,
+          onPasswordRequest: () => pass.text);
+      Future<String> sh(String c) async => utf8
+          .decode(await client.run(c).timeout(const Duration(seconds: 40)),
+              allowMalformed: true)
+          .trim();
+      final version = await sh(':put [/system resource get version]');
+      if (version.startsWith('6')) throw 'يلزم RouterOS 7، والموجود $version';
+      for (final c in setupCommands) {
+        final out = await sh(c);
+        if (RegExp('failure|error|bad command|expected|not enough|input does not')
+            .hasMatch(out)) {
+          throw out;
+        }
+      }
+      port.text = '443';
+      done = true;
+    } catch (e) {
+      if (mounted) toast(context, 'فشل التجهيز: $e');
+    }
+    ssh?.close();
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (done) await connect();
+  }
+
   Future<void> connect() async {
     setState(() => busy = true);
     try {
@@ -160,7 +207,10 @@ class _LoginState extends State<Login> {
           field(pass, 'كلمة المرور', secret: true),
           FilledButton(
               onPressed: busy ? null : connect,
-              child: Text(busy ? 'جارٍ الاتصال…' : 'اتصال')),
+              child: Text(busy ? 'انتظر…' : 'اتصال')),
+          OutlinedButton(
+              onPressed: busy ? null : setup,
+              child: const Text('تجهيز الراوتر (أول مرة)')),
         ]),
       );
 }

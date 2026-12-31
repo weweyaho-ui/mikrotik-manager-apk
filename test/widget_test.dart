@@ -16,5 +16,6 @@ void main() {
 
     expect(find.text('الاتصال بالراوتر'), findsOneWidget);
     expect(find.text('اتصال'), findsOneWidget);
+    expect(find.text('تجهيز الراوتر (أول مرة)'), findsOneWidget);
   });
 }

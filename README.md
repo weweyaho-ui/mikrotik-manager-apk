@@ -4,19 +4,20 @@
 
 ## التحميل
 
-**رابط تحميل مباشر لملف APK (50.2 MB · 50,231,359 بايت):**
-https://raw.githubusercontent.com/weweyaho-ui/mikrotik-manager-apk/main/MikroTikManager-v1.0.0.apk
+**رابط تحميل مباشر لملف APK — الإصدار v1.1.0:**
+https://raw.githubusercontent.com/weweyaho-ui/mikrotik-manager-apk/main/MikroTikManager-v1.1.0.apk
 
 صفحة الإصدارات:
 https://github.com/weweyaho-ui/mikrotik-manager-apk/releases/latest
 
-- **الملف:** `MikroTikManager-v1.0.0.apk`
+- **الملف:** `MikroTikManager-v1.1.0.apk`
 - **معرّف الحزمة:** `com.mikrotik.manager.mikrotik_app`
 - **الدعم:** Android 7.0+ (`minSdk 24`) — نسخة شاملة (`arm64-v8a`, `armeabi-v7a`, `x86_64`)
 - **التوقيع:** موقّع بمفتاح التطوير الافتراضي للتثبيت المباشر على الهاتف.
 
 ## المزايا
 
+- **تجهيز تلقائي (جديد في v1.1.0):** زر **«تجهيز الراوتر (أول مرة)»** ينفذ خطوات إعداد RouterOS 7 تلقائياً عبر SSH (المنفذ `22`) ثم يتصل مباشرة عبر HTTPS.
 - **المراقبة:** عرض موارد الراوتر (المعالج، الذاكرة الحرة، مدة التشغيل) ورسم حي لسرعة التنزيل والرفع لكل واجهة.
 - **الأجهزة:** عرض أجهزة DHCP المتصلة مع تحديد السرعة عبر Simple Queues وحظر/إلغاء حظر الأجهزة.
 - **المنافذ:** تفعيل أو تعطيل واجهات الراوتر.
@@ -24,6 +25,8 @@ https://github.com/weweyaho-ui/mikrotik-manager-apk/releases/latest
 - **تثبيت بصمة الشهادة (Certificate Pinning):** تُحفظ بصمة شهادة HTTPS للراوتر محلياً بشكل مشفّر (`flutter_secure_storage`) عند أول اتصال.
 
 ## إعداد الراوتر (RouterOS 7)
+
+زر **«تجهيز الراوتر (أول مرة)»** في التطبيق ينفّذ القسم 1 تلقائياً عبر SSH (المنفذ `22`). أو يمكنك تنفيذه يدوياً:
 
 ### 1. في WinBox ← New Terminal
 
